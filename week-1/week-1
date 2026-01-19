@@ -1,0 +1,71 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# STEP 1: Load and Display Image
+# -----------------------------
+image = cv2.imread("images/sample.jpg")
+
+if image is None:
+    raise FileNotFoundError("Image not found. Check the path in images/")
+
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+plt.imshow(image_rgb)
+plt.title("Original Image")
+plt.axis("off")
+plt.show()
+
+# -----------------------------
+# STEP 2: Rotate Image
+# -----------------------------
+(h, w) = image.shape[:2]
+center = (w // 2, h // 2)
+
+angle = 45
+scale = 1.0
+
+rotation_matrix = cv2.getRotationMatrix2D(center, angle, scale)
+rotated_image = cv2.warpAffine(image, rotation_matrix, (w, h))
+
+plt.imshow(cv2.cvtColor(rotated_image, cv2.COLOR_BGR2RGB))
+plt.title("Rotated Image (45°)")
+plt.axis("off")
+plt.show()
+
+# -----------------------------
+# STEP 3: Scale Image
+# -----------------------------
+scaled_image = cv2.resize(
+    image, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_LINEAR
+)
+
+plt.imshow(cv2.cvtColor(scaled_image, cv2.COLOR_BGR2RGB))
+plt.title("Scaled Image (1.5x)")
+plt.axis("off")
+plt.show()
+
+# -----------------------------
+# STEP 4: Simulate Camera Focal Length (3D Vision Concept)
+# -----------------------------
+focal_lengths = [50, 100, 200]
+
+plt.figure(figsize=(12, 4))
+
+for i, f in enumerate(focal_lengths):
+    camera_matrix = np.array([
+        [f, 0, w // 2],
+        [0, f, h // 2],
+        [0, 0, 1]
+    ], dtype=np.float32)
+
+    warped_image = cv2.warpPerspective(image, camera_matrix, (w, h))
+
+    plt.subplot(1, 3, i + 1)
+    plt.imshow(cv2.cvtColor(warped_image, cv2.COLOR_BGR2RGB))
+    plt.title(f"Focal Length: {f}")
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
